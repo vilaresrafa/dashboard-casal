@@ -11,7 +11,7 @@
  * Funções que terminam com "_" são privadas: o Apps Script não deixa chamá-las de fora.
  */
 
-var VERSAO = '1.3.0';
+var VERSAO = '1.4.0';
 var FUSO = 'America/Sao_Paulo';
 var PESSOAS = ['ele', 'ela'];
 var MAX_ERROS_PIN = 5;
@@ -23,6 +23,7 @@ var HORA_VIRADA = 3;                    // o dia muda às 3h da manhã (horário
 var DIAS_DIETA = 14;                    // dias da dieta (com hoje) que o site pode navegar
 var LIMITE_QUADRO_CHARS = 49000;        // traços de uma pessoa num dia (uma célula aceita até 50.000 caracteres)
 var MAX_TRACOS = 2000;
+var QUEM_VE_PESO = ['ele'];             // contas que veem o peso (dos dois); as outras não recebem nada de peso
 
 // Abas da planilha e suas colunas (a ordem pode mudar na planilha; o código lê pelo nome da coluna).
 var ABAS = {
@@ -292,10 +293,11 @@ function montarEstado_(eu, opcoes) {
   var pessoas = lerPessoas_();
   var dietaDias = dietaPorDia_(somarDias_(hoje, -(DIAS_DIETA - 1)), hoje);
   var dieta = dietaDias[hoje];
+  if (!vePeso_(eu)) PESSOAS.forEach(function (p) { pessoas[p].pesoMeta = null; });
 
-  // Peso mais recente
+  // Peso mais recente (só para quem pode ver o peso)
   var peso = porPessoa_(null);
-  ler_('Peso').forEach(function (r) {
+  if (vePeso_(eu)) ler_('Peso').forEach(function (r) {
     var p = pessoa_(r.pessoa), d = dataStr_(r.data), kg = numOuNulo_(r.peso_kg);
     if (!p || !d || kg === null) return;
     if (!peso[p] || d >= peso[p].data) peso[p] = { data: d, kg: kg };
@@ -328,6 +330,7 @@ function montarEstado_(eu, opcoes) {
     dieta: dieta,
     dietaDias: dietaDias,
     peso: peso,
+    verPeso: vePeso_(eu),
     momentos: momentos,          // foto + recado (usado até a versão 1.2; hoje só aparece nas Memórias)
     quadro: lerQuadros_([hoje])[hoje] || porPessoa_([]),
     remedio: lerRemedio_()
@@ -809,7 +812,7 @@ function validarTracos_(v) {
  * Progresso (sequências, gráficos)
  * ========================================================================= */
 
-function acaoProgresso_() {
+function acaoProgresso_(c, eu) {
   var hoje = hoje_();
   var limiteHist = somarDias_(hoje, -730);
 
@@ -905,11 +908,16 @@ function acaoProgresso_() {
       sequenciaCasal: sequenciaCasal,
       kcal: serieKcal,
       metasKcal: { ele: pessoas.ele.metaKcal, ela: pessoas.ela.metaKcal },
-      peso: peso,
-      pesoMeta: { ele: pessoas.ele.pesoMeta, ela: pessoas.ela.pesoMeta },
+      peso: vePeso_(eu) ? peso : null,
+      pesoMeta: vePeso_(eu) ? { ele: pessoas.ele.pesoMeta, ela: pessoas.ela.pesoMeta } : null,
       metasSemana: serieMetas
     }
   };
+}
+
+/** O peso (dos dois) só vai para as contas de QUEM_VE_PESO. */
+function vePeso_(eu) {
+  return QUEM_VE_PESO.indexOf(eu) >= 0;
 }
 
 /**

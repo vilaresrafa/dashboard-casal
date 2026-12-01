@@ -381,7 +381,7 @@ test('dieta: soma as refeições de hoje com números em formatos variados e lê
   assert.equal(e.pessoas.ele.metaKcal, 2100);
   assert.equal(e.pessoas.ele.metaProteina, 150);
   assert.equal(e.pessoas.ele.metaCarbo, null);
-  assert.equal(e.pessoas.ela.pesoMeta, 58.5);
+  assert.equal(amb.ok('ele', 'estado').estado.pessoas.ela.pesoMeta, 58.5); // a meta de peso só vai para a conta dele
   assert.equal(e.dieta.ele.itens.length, 2);
   assert.equal(e.dieta.ele.totais.kcal, 1000.5);
   assert.equal(e.dieta.ele.totais.gordura, 27.5);
@@ -416,7 +416,7 @@ test('peso: estado mostra o mais recente; progresso traz o histórico ordenado',
   const e = amb.ok('ele', 'estado').estado;
   assert.deepEqual(e.peso.ele, { data: '2026-11-18', kg: 79.6 });
   assert.deepEqual(e.peso.ela, { data: '2026-11-15', kg: 62 });
-  const prog = amb.ok('ela', 'progresso').progresso;
+  const prog = amb.ok('ele', 'progresso').progresso;
   assert.deepEqual(prog.peso.ele.map((x) => x.kg), [81, 80.2, 79.6]);
   assert.equal(prog.peso.ela.length, 1);
 });
@@ -731,4 +731,33 @@ test('progresso: os dois desenhando no quadro continua a sequência do casal', (
   amb.ok('ele', 'salvarQuadro', { tracos: [TRACO(4)] });
   p = amb.ok('ele', 'progresso').progresso;
   assert.deepEqual(p.sequenciaCasal, { atual: 3, recorde: 3 });
+});
+
+/* ---------------- Peso só na conta dele ---------------- */
+
+test('peso: só a conta dele recebe o peso (dos dois); a dela não recebe nada de peso', () => {
+  const amb = preparado();
+  amb.aba('Peso').acrescentarCru({ data: '2026-11-18', pessoa: 'ele', peso_kg: 80 });
+  amb.aba('Peso').acrescentarCru({ data: '2026-11-17', pessoa: 'ela', peso_kg: 60 });
+  amb.aba('Pessoas').escreverCru(2, 6, 75);
+  amb.aba('Pessoas').escreverCru(3, 6, 58);
+
+  let e = amb.ok('ele', 'estado').estado;
+  assert.equal(e.verPeso, true);
+  assert.equal(e.peso.ele.kg, 80);
+  assert.equal(e.peso.ela.kg, 60);
+  assert.equal(e.pessoas.ela.pesoMeta, 58);
+  let p = amb.ok('ele', 'progresso').progresso;
+  assert.equal(p.peso.ela.length, 1);
+  assert.deepEqual(p.pesoMeta, { ele: 75, ela: 58 });
+
+  e = amb.ok('ela', 'estado').estado;
+  assert.equal(e.verPeso, false);
+  assert.deepEqual(e.peso, { ele: null, ela: null });
+  assert.equal(e.pessoas.ele.pesoMeta, null);
+  assert.equal(e.pessoas.ela.pesoMeta, null);
+  p = amb.ok('ela', 'progresso').progresso;
+  assert.equal(p.peso, null);
+  assert.equal(p.pesoMeta, null);
+  assert.equal(JSON.stringify(p).includes('80'), false);
 });

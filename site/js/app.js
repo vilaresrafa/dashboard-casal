@@ -1089,7 +1089,7 @@
       cartaoGraficoTarefas(p),
       cartaoGraficoMetas(p),
       cartaoGraficoKcal(p),
-      cartaoGraficoPeso(p)
+      p.peso ? cartaoGraficoPeso(p) : null
     ];
   }
 

@@ -4,7 +4,7 @@ Um cantinho compartilhado para um casal acompanhar o dia a dia pelo celular:
 
 - **Tarefas**: cada um monta a própria lista de amanhã à noite; no dia seguinte ela vira a lista de hoje (o dia só vira às 3h da manhã, para quem dorme tarde). As tarefas que ficaram para trás aparecem como pendentes, com opção de trazer para hoje.
 - **Metas**: da semana (ex.: academia 4x, contagem zera toda segunda) e de longo prazo (barra de progresso, inclusive metas que diminuem, como peso).
-- **Dieta**: calorias e macros do dia de cada um contra a meta, refeições registradas (dá para voltar até 14 dias) e evolução do peso. Os registros são feitos conversando com o Claude, que escreve direto na planilha.
+- **Dieta**: calorias e macros do dia de cada um contra a meta, refeições registradas (dá para voltar até 14 dias) e evolução do peso (o peso só aparece na conta dele; quem vê é definido em `QUEM_VE_PESO` no `Code.js`). Os registros são feitos conversando com o Claude, que escreve direto na planilha.
 - **Quadro do dia**: um quadro branco compartilhado onde os dois desenham, cada um com a sua cor (menta e pêssego). Com o quadro aberto, os traços do outro aparecem em alguns segundos. Às 3h começa um quadro novo e o do dia fica em Memórias, junto com as fotos e recados de antes do quadro.
 - **Anticoncepcional**: calendário do mês no fim da tela Hoje; um toque em "Tomou agora" marca o dia com a hora, e tocar num dia permite marcar, mudar a hora ou desmarcar.
 - **Progresso**: sequências (dias seguidos com tudo feito, dias seguidos em que os dois desenharam), gráficos de tarefas, metas, calorias e peso.
@@ -44,7 +44,7 @@ ferramentas/        servidor local, dados de exemplo, geração de ícones e scr
 Requisitos: Node 18 ou mais novo.
 
 ```bash
-npm test          # 37 testes do backend
+npm test          # 38 testes do backend
 npm run dev       # http://localhost:8787  (PINs de teste: ele 111111, ela 222222)
 ```
 
